@@ -1,0 +1,5 @@
+# Optional. Copy to $OPENNMS_HOME/etc/opennms.properties.d/ only when HTTPS
+# terminates in front of Jetty (a TLS proxy or a Cloudflare tunnel).
+# Do not set this for a plain http://localhost:8980 browser.
+# Restart OpenNMS after adding it. %x is X-Forwarded-Host or Host. %c is the context path.
+opennms.web.base-url=https://%x%c/

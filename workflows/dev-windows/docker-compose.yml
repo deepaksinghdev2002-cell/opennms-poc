@@ -1,6 +1,6 @@
-# OpenNMS Horizon development stack.
-# Same file on Windows Docker Desktop (Linux containers) and on Linux.
-# Image tag matches docs/antora.yml full-display-version for this source tree.
+# Quick demo only. This is not the development workflow.
+# It runs the published opennms/horizon image. None of this checkout is compiled.
+# To develop, use workflows/dev-source (PostgreSQL in Docker, OpenNMS on the host).
 
 name: opennms-dev
 

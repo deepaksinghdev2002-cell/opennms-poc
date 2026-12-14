@@ -83,5 +83,6 @@ core/web-assets/.eslintcache
 tmlog*.log
 *.tm[0-9]*.epoch
 
-# Local overrides for the Windows development Compose stack
+# Local overrides for the development Compose stacks
 /workflows/dev-windows/.env
+/workflows/dev-source/.env

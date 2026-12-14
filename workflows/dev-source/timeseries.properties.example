@@ -1,0 +1,8 @@
+# Copy to $OPENNMS_HOME/etc/opennms.properties.d/timeseries.properties
+# Adjust the two paths to where you unpacked jrrd2. Without this file the
+# first start exits: ClassNotFoundException: org.opennms.netmgt.rrd.jrrd2.api.JRrd2
+org.opennms.rrd.strategyClass=org.opennms.netmgt.rrd.rrdtool.MultithreadedJniRrdStrategy
+org.opennms.rrd.interfaceJar=/home/ubuntu/opennms-dev/jrrd2/jrrd2.jar
+opennms.library.jrrd2=/home/ubuntu/opennms-dev/jrrd2/lib/libjrrd2.so
+org.opennms.web.graphs.engine=rrdtool
+rrd.binary=/usr/bin/rrdtool
