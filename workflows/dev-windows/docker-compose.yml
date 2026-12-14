@@ -1,0 +1,72 @@
+# Quick demo only. This is not the development workflow.
+# It runs the published opennms/horizon image. None of this checkout is compiled.
+# To develop, use workflows/dev-source (PostgreSQL in Docker, OpenNMS on the host).
+
+name: opennms-dev
+
+services:
+  database:
+    image: postgres:15
+    container_name: opennms-dev-postgres
+    environment:
+      TZ: ${TZ:-UTC}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    command:
+      - postgres
+      - -c
+      - max_connections=200
+      - -c
+      - shared_buffers=256MB
+    volumes:
+      - data-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    ports:
+      - "${POSTGRES_PUBLISH_PORT:-5432}:5432"
+
+  horizon:
+    image: opennms/horizon:${HORIZON_IMAGE_TAG:-38.0.0-SNAPSHOT}
+    container_name: opennms-dev-horizon
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-UTC}
+      POSTGRES_HOST: database
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      OPENNMS_DBNAME: ${OPENNMS_DBNAME:-opennms}
+      OPENNMS_DBUSER: ${OPENNMS_DBUSER:-opennms}
+      OPENNMS_DBPASS: ${OPENNMS_DBPASS:-opennms}
+      # Documented pool knobs. Defaults in the image (min 25 / max 50) are for a
+      # server. A workstation stays reliable with a smaller pool and a 2g heap.
+      OPENNMS_DATABASE_CONNECTION_IDLETIMEOUT: ${OPENNMS_DATABASE_CONNECTION_IDLETIMEOUT:-600}
+      OPENNMS_DATABASE_CONNECTION_LOGINTIMEOUT: ${OPENNMS_DATABASE_CONNECTION_LOGINTIMEOUT:-3}
+      OPENNMS_DATABASE_CONNECTION_MINPOOL: ${OPENNMS_DATABASE_CONNECTION_MINPOOL:-5}
+      OPENNMS_DATABASE_CONNECTION_MAXPOOL: ${OPENNMS_DATABASE_CONNECTION_MAXPOOL:-30}
+      OPENNMS_DATABASE_CONNECTION_MAXSIZE: ${OPENNMS_DATABASE_CONNECTION_MAXSIZE:-30}
+      JAVA_OPTS: ${JAVA_OPTS:--Xms512m -Xmx2g}
+    volumes:
+      - data-opennms:/opennms-data
+      - data-config:/opt/opennms/etc
+    command: ["-s"]
+    ports:
+      - "${HORIZON_HTTP_PORT:-8980}:8980"
+      - "${HORIZON_SSH_PORT:-8101}:8101"
+    healthcheck:
+      test: ["CMD", "/health.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 30
+      start_period: 240s
+
+volumes:
+  data-postgres: {}
+  data-opennms: {}
+  data-config: {}

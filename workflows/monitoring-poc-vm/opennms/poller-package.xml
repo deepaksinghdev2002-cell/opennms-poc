@@ -1,0 +1,27 @@
+<!--
+  Insert this package in $OPENNMS_HOME/etc/poller-configuration.xml
+  BEFORE the package named example1. Element order inside a package is
+  filter, include-range, exclude-range, rrd, service, downtime.
+  Also add the exclude-range to example1 after its include-range elements.
+-->
+<package name="poc-vm">
+   <filter>IPADDR != '0.0.0.0'</filter>
+   <include-range begin="HOST_IP" end="HOST_IP" />
+   <rrd step="30">
+      <rra>RRA:AVERAGE:0.5:1:2880</rra>
+      <rra>RRA:AVERAGE:0.5:10:2880</rra>
+      <rra>RRA:AVERAGE:0.5:60:1488</rra>
+      <rra>RRA:MAX:0.5:1:2880</rra>
+      <rra>RRA:MIN:0.5:1:2880</rra>
+   </rrd>
+   <service name="SNMP" interval="30000" user-defined="false" status="on">
+      <parameter key="oid" value=".1.3.6.1.2.1.1.2.0" />
+   </service>
+   <downtime begin="0" end="300000" interval="30000" />
+   <downtime begin="300000" end="43200000" interval="300000" />
+   <downtime begin="43200000" end="432000000" interval="600000" />
+   <downtime begin="432000000" interval="3600000" />
+</package>
+
+<!-- inside package example1, after the include-range elements: -->
+<!-- <exclude-range begin="HOST_IP" end="HOST_IP" /> -->

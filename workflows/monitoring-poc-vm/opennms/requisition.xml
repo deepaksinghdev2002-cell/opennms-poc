@@ -1,0 +1,8 @@
+<model-import xmlns="http://xmlns.opennms.org/xsd/config/model-import" foreign-source="POC-VM">
+  <node node-label="POC VM" foreign-id="poc-vm" building="POC">
+    <interface ip-addr="HOST_IP" status="1" snmp-primary="P" descr="primary">
+      <monitored-service service-name="SNMP"/>
+    </interface>
+    <category name="POC-VM"/>
+  </node>
+</model-import>

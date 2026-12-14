@@ -1,0 +1,21 @@
+<!--
+  Insert this package in $OPENNMS_HOME/etc/collectd-configuration.xml
+  BEFORE the package named example1. Then, inside example1, after every
+  include-range and before the first service, add the exclude-range.
+  exclude-range must follow include-range. Putting it between two
+  include-range elements makes poller-configuration.xml fail to parse
+  and OpenNMS will not start. This Horizon build schedules every
+  matching package, so the exclude is what keeps example1 from also
+  collecting this address every 5 minutes.
+-->
+<package name="poc-vm" remote="false">
+   <filter>IPADDR != '0.0.0.0'</filter>
+   <include-range begin="HOST_IP" end="HOST_IP" />
+   <service name="SNMP" interval="30000" user-defined="false" status="on">
+      <parameter key="collection" value="poc-vm" />
+      <parameter key="thresholding-enabled" value="false" />
+   </service>
+</package>
+
+<!-- inside package example1, after the include-range elements: -->
+<!-- <exclude-range begin="HOST_IP" end="HOST_IP" /> -->

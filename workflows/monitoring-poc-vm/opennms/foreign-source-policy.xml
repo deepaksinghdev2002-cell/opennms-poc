@@ -1,0 +1,5 @@
+<policy xmlns="http://xmlns.opennms.org/xsd/config/foreign-source" name="POC collect admin-up interfaces" class="org.opennms.netmgt.provision.persist.policies.MatchingSnmpInterfacePolicy">
+  <parameter key="action" value="ENABLE_COLLECTION"/>
+  <parameter key="matchBehavior" value="ALL_PARAMETERS"/>
+  <parameter key="ifAdminStatus" value="1"/>
+</policy>
