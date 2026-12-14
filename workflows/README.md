@@ -14,6 +14,10 @@ Sign-in for a new install is `admin` / `admin`.
 
 Kafka, Elasticsearch, and Grafana are optional integrations. None of them are required to build, start, or sign in. Do not put the OpenNMS process in a container if you are developing.
 
+## Hardware metrics for the machine OpenNMS runs on
+
+`workflows/monitoring-poc-vm/` is configuration only: net-snmp on the host, a requisition, a 30-second collection profile, and two extra graph definitions. No application code. It applies to this source build, to the WSL2 development setup, and to the AlmaLinux package install.
+
 ## Production on AlmaLinux
 
 `workflows/prod-almalinux/` is the package install for AlmaLinux 10 (Horizon 37.0.0 from the stable yum repository this tree documents). It is not a source build. The stable repository does not publish this checkout's `38.0.0-SNAPSHOT` RPM.

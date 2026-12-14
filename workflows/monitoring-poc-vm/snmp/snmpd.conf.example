@@ -1,0 +1,45 @@
+# Read-only SNMP agent for the host OpenNMS is monitoring.
+# Replace HOST_IP with the address from `ip -4 addr show` (the WSL virtual
+# NIC on WSL2, often eth0; enp0s3 or eth0 on AlmaLinux).
+#
+# Install:
+#   Debian/Ubuntu: sudo apt-get install -y snmpd snmp
+#   AlmaLinux:     sudo dnf install -y net-snmp net-snmp-utils
+#
+# systemd (AlmaLinux, and Ubuntu when systemd is PID 1) reads this file
+# once. Do not also pass -c /etc/snmp/snmpd.conf or the agent opens the
+# port twice and exits with "Address already in use".
+#   sudo install -m 640 -o root -g root snmpd.conf.example /etc/snmp/snmpd.conf
+#   sudo systemctl enable --now snmpd
+#
+# A host with no systemd (start the binary directly) must pass -C so this
+# file is not parsed twice:
+#   sudo snmpd -C -c /etc/snmp/snmpd.conf -LS0-6d -p /var/run/snmpd.pid
+#
+# Port 161 is the normal agent port. Use 1161 only when 161 is already taken.
+# Do not bind 0.0.0.0, and do not open the port in firewalld to the world.
+# OpenNMS on this same host is covered by the two rocommunity lines below.
+agentAddress udp:127.0.0.1:161,udp:HOST_IP:161
+
+view pocview included .1.3.6.1.2.1.1
+view pocview included .1.3.6.1.2.1.2
+view pocview included .1.3.6.1.2.1.25
+view pocview included .1.3.6.1.2.1.31
+view pocview included .1.3.6.1.4.1.2021
+
+rocommunity pocmonitor 127.0.0.1 -V pocview
+rocommunity pocmonitor HOST_IP -V pocview
+
+sysLocation POC VM
+sysContact poc@localhost
+disk / 10000
+
+# Some virtual NICs report ifSpeed and ifHighSpeed as 0, so the percent
+# utilization graph has no link speed. Check first:
+#   snmpwalk -v2c -c pocmonitor HOST_IP .1.3.6.1.2.1.31.1.1.1.1
+#   snmpwalk -v2c -c pocmonitor HOST_IP .1.3.6.1.2.1.31.1.1.1.15
+# If the interface you care about is 0, add an override for THAT ifIndex.
+# The type token is "unsigned", not "gauge". 1000 means 1000 Mbps.
+# Delete the lines when the agent already reports a non-zero speed.
+# override .1.3.6.1.2.1.31.1.1.1.15.IFINDEX unsigned 1000
+# override .1.3.6.1.2.1.2.2.1.5.IFINDEX unsigned 1000000000
